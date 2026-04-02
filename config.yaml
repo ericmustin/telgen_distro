@@ -1,0 +1,45 @@
+# Sample config: generates synthetic logs and metrics, exports to stdout.
+# See README for how to forward to Elastic serverless instead.
+
+receivers:
+  telemetrygeneratorreceiver:
+    payloads_per_second: 1
+    generators:
+      - type: logs
+        resource_attributes:
+          service.name: demo-service
+          service.version: "1.0.0"
+        attributes:
+          env: dev
+        additional_config:
+          body: hello from telemetrygenerator
+          severity: 9
+      - type: metrics
+        resource_attributes:
+          host.name: demo-host
+          os.type: linux
+        additional_config:
+          metrics:
+            - name: demo.request.count
+              value_min: 0
+              value_max: 1000
+              type: Sum
+              unit: "{requests}"
+            - name: demo.response.latency
+              value_min: 1
+              value_max: 500
+              type: Gauge
+              unit: ms
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    logs:
+      receivers: [telemetrygeneratorreceiver]
+      exporters: [debug]
+    metrics:
+      receivers: [telemetrygeneratorreceiver]
+      exporters: [debug]
